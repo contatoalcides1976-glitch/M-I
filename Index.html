@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M&I Representação</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cor-primaria: #0a2d5c; /* Azul Marinho Profundo */
+            --cor-secundaria: #8a939e; /* Cinza Sofisticado */
+            --cor-fundo: #f4f6f9;
+        }
+        body {
+            background-color: var(--cor-fundo);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bg-primaria { background-color: var(--cor-primaria); }
+        .text-primaria { color: var(--cor-primaria); }
+        .border-primaria { border-color: var(--cor-primaria); }
+        
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-gray-800 font-sans pb-24 antialiased selection:bg-blue-100">
+
+    <header class="bg-primaria text-white sticky top-0 z-50 shadow-md px-4 py-3.5">
+        <div class="container mx-auto flex justify-between items-center max-w-lg">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white p-1 rounded-md shadow-sm w-9 h-9 flex items-center justify-center font-serif text-xl font-bold text-primaria">
+                    M&I
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight leading-tight">M&I Representação</h1>
+                    <p class="text-[10px] text-gray-300 tracking-wide font-medium">COMERCIAL & LOGÍSTICA</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="flex h-2 w-2 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span class="text-xs bg-white/10 px-2.5 py-1 rounded-full font-medium text-blue-100">Local DB</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-lg space-y-5">
+
+        <div id="aba-inicio" class="app-aba space-y-4">
+            <div class="bg-gradient-to-br from-[#0a2d5c] to-[#1e4a8a] text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
+                <div class="absolute right-[-10px] bottom-[-15px] opacity-10 text-9xl font-serif font-bold">M&I</div>
+                <p class="text-xs text-blue-200 uppercase tracking-wider font-semibold">Resumo de Operações</p>
+                <h3 class="text-2xl font-black mt-1">Painel Comercial</h3>
+                
+                <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/10">
+                    <div>
+                        <span class="text-[11px] text-blue-200 block">Clientes Ativos</span>
+                        <span id="dash-qtd-clientes" class="text-lg font-bold">0</span>
+                    </div>
+                    <div>
+                        <span class="text-[11px] text-blue-200 block">Último Pedido</span>
+                        <span id="dash-total-pedido" class="text-sm font-bold truncate block">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="mudarAba('aba-clientes')" class="bg-white p-4 rounded-xl shadow-xs border border-gray-100 text-left hover:border-blue-200 transition active:scale-95">
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 text-primaria flex items-center justify-center mb-2.5">
+                        <i class="fa-solid fa-users text-base"></i>
+                    </div>
+                    <span class="font-bold text-sm text-gray-800 block">Clientes</span>
+                    <span class="text-[11px] text-gray-400 block mt-0.5">Gerir, editar & rotas</span>
+                </button>
+                <button onclick="abrirNovoPedidoSemCliente()" class="bg-white p-4 rounded-xl shadow-xs border border-gray-100 text-left hover:border-blue-200 transition active:scale-95">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
+                        <i class="fa-solid fa-cart-plus text-base"></i>
+                    </div>
+                    <span class="font-bold text-sm text-gray-800 block">Novo Pedido</span>
+                    <span class="text-[11px] text-gray-400 block mt-0.5">Montar proposta</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-xs border border-gray-100 p-4">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Histórico Recente de Atividades
+                </h3>
+                <div class="space-y-2.5 text-xs text-gray-600" id="historico-atividades">
+                    <p class="text-gray-400 italic text-center py-2">Nenhuma atividade registrada hoje.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="aba-clientes" class="app-aba hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-lg font-extrabold text-gray-800">Clientes Cadastrados</h2>
+                    <p class="text-xs text-gray-400">Gerencie sua carteira de vendas</p>
+                </div>
+                <button onclick="abrirModalCliente()" class="bg-primaria text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+                    <i class="fa-solid fa-user-plus"></i> Novo Cliente
+                </button>
+            </div>
+
+            <div id="lista-clientes" class="space-y-3">
+                </div>
+        </div>
+
+        <div id="aba-pedidos" class="app-aba hidden space-y-4">
+            <div>
+                <h2 class="text-lg font-extrabold text-gray-800">Área de Pedidos</h2>
+                <p class="text-xs text-gray-400">Preços e quantidades totalmente editáveis</p>
+            </div>
+
+            <div id="card-venda-cliente" class="bg-blue-50 border border-blue-100 rounded-xl p-3.5 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-shop text-primaria text-sm"></i>
+                    <div>
+                        <span class="text-[10px] text-gray-400 block uppercase font-bold">Cliente Selecionado</span>
+                        <span id="nome-cliente-pedido" class="text-sm font-bold text-gray-800">Nenhum cliente selecionado</span>
+                    </div>
+                </div>
+                <button onclick="mudarAba('aba-clientes')" class="text-xs text-primaria font-bold bg-white px-2.5 py-1 rounded-md shadow-2xs border border-gray-100">
+                    Alterar
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mt-2">Produtos no Carrinho</h3>
+                
+                <div class="bg-white p-4 rounded-xl shadow-xs border border-gray-100 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded text-gray-500 font-bold uppercase">Cód: 001</span>
+                            <h4 class="font-bold text-sm text-gray-800 mt-1">Produto Comercial Tipo A</h4>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-400 block">Preço Unitário (R$)</span>
+                            <input type="number" id="preco-prod-1" value="120.00" step="0.01" min="0" oninput="atualizarCalculosPedido()" class="w-24 text-right text-sm font-bold border-b border-dashed border-gray-300 focus:border-blue-600 focus:outline-none text-gray-700">
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-gray-50">
+                        <span class="text-xs text-gray-400">Quantidade</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="alterarQuantidade('qtd-prod-1', -1)" class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 font-bold flex items-center justify-center active:bg-gray-200">-</button>
+                            <input type="number" id="qtd-prod-1" value="0" min="0" oninput="atualizarCalculosPedido()" class="w-10 text-center font-bold text-sm bg-transparent focus:outline-none">
+                            <button onclick="alterarQuantidade('qtd-prod-1', 1)" class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 font-bold flex items-center justify-center active:bg-gray-200">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-xs border border-gray-100 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] bg-gray-100 px-2 py-0.5 rounded text-gray-500 font-bold uppercase">Cód: 002</span>
+                            <h4 class="font-bold text-sm text-gray-800 mt-1">Produto Comercial Tipo B</h4>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-400 block">Preço Unitário (R$)</span>
+                            <input type="number" id="preco-prod-2" value="85.50" step="0.01" min="0" oninput="atualizarCalculosPedido()" class="w-24 text-right text-sm font-bold border-b border-dashed border-gray-300 focus:border-blue-600 focus:outline-none text-gray-700">
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-gray-50">
+                        <span class="text-xs text-gray-400">Quantidade</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="alterarQuantidade('qtd-prod-2', -1)" class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 font-bold flex items-center justify-center active:bg-gray-200">-</button>
+                            <input type="number" id="qtd-prod-2" value="0" min="0" oninput="atualizarCalculosPedido()" class="w-10 text-center font-bold text-sm bg-transparent focus:outline-none">
+                            <button onclick="alterarQuantidade('qtd-prod-2', 1)" class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 font-bold flex items-center justify-center active:bg-gray-200">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-gray-100 p-4 shadow-xs space-y-3">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-500 font-medium">Subtotal dos Itens:</span>
+                    <span id="resumo-subtotal" class="font-bold text-gray-800">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between items-center text-base pt-2 border-t border-gray-100">
+                    <span class="font-bold text-gray-700">Valor Total Geral:</span>
+                    <span id="resumo-total" class="text-lg font-black text-emerald-600">R$ 0,00</span>
+                </div>
+            </div>
+
+            <button onclick="dispararPedidoWhatsApp()" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-100 hover:bg-emerald-700 active:scale-[0.99] transition">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Confirmar Pedido & Entrega
+            </button>
+        </div>
+    </main>
+
+    <div id="modal-cliente" class="fixed inset-0 bg-black/60 z-50 flex items-end justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-full max-w-lg rounded-t-2xl p-6 space-y-4 transform translate-y-full transition-transform duration-300">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 id="modal-titulo" class="font-bold text-base text-gray-800">Cadastrar Cliente Comercial</h3>
+                    <p class="text-xs text-gray-400">Os dados ficam salvos localmente neste aparelho</p>
+                </div>
+                <button onclick="fecharModalCliente()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-xl font-medium">×</button>
+            </div>
+            <form id="form-cadastro-cliente" onsubmit="salvarDadosCliente(event)" class="space-y-3">
+                <input type="hidden" id="form-id">
+                
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Nome Comercial / Razão Social</label>
+                    <input type="text" id="form-nome" required placeholder="Ex: Supermercado Silva LTDA" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-blue-900 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Endereço de Entrega (Para Rota Maps)</label>
+                    <input type="text" id="form-endereco" required placeholder="Ex: Av. Amaral Peixoto, 1500, Centro, Macaé - RJ" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-blue-900 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-gray-400 mb-1">Contato Telefónico</label>
+                    <input type="tel" id="form-telefone" placeholder="Ex: 22 99999-9999" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-blue-900 focus:outline-none">
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="fecharModalCliente()" class="w-1/2 py-2.5 border border-gray-200 rounded-xl text-sm font-bold text-gray-500 bg-gray-50">Cancelar</button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-primaria text-white rounded-xl text-sm font-bold hover:bg-opacity-90 shadow-sm">Salvar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200/80 shadow-xl px-4 py-2 flex justify-around z-40 max-w-lg mx-auto">
+        <button onclick="mudarAba('aba-inicio')" id="nav-aba-inicio" class="flex flex-col items-center gap-1 text-primaria font-bold text-[11px] w-16 transition-all">
+            <i class="fa-solid fa-house text-base"></i>
+            <span>Início</span>
+        </button>
+        <button onclick="mudarAba('aba-clientes')" id="nav-aba-clientes" class="flex flex-col items-center gap-1 text-gray-400 font-medium text-[11px] w-16 transition-all">
+            <i class="fa-solid fa-users text-base"></i>
+            <span>Clientes</span>
+        </button>
+        <button onclick="mudarAba('aba-pedidos')" id="nav-aba-pedidos" class="flex flex-col items-center gap-1 text-gray-400 font-medium text-[11px] w-16 transition-all">
+            <i class="fa-solid fa-cart-shopping text-base"></i>
+            <span>Pedidos</span>
+        </button>
+    </nav>
+
+    <script>
+        const DESTINO_WHATSAPP = "5522992933592";
+        let localDatabase;
+        let clienteAtivoNaVenda = null;
+
+        // Inicializar Banco de Dados IndexedDB
+        const dbRequest = indexedDB.open("MI_Representacao_DB", 1);
+        
+        dbRequest.onupgradeneeded = function(event) {
+            let db = event.target.result;
+            if (!db.objectStoreNames.contains("clientes")) {
+                db.createObjectStore("clientes", { keyPath: "id", autoIncrement: true });
+            }
+        };
+
+        dbRequest.onsuccess = function(event) {
+            localDatabase = event.target.result;
+            renderizarClientesDoBanco();
+            atualizarContadorDashboard();
+        };
+
+        dbRequest.onerror = function() {
+            alert("Erro ao carregar armazenamento local do dispositivo.");
+        };
+
+        // Troca de ABAS dinâmicas
+        function mudarAba(idAbaAlvo) {
+            document.querySelectorAll('.app-aba').forEach(aba => aba.classList.add('hidden'));
+            document.getElementById(idAbaAlvo).classList.remove('hidden');
+
+            const navIds = ['aba-inicio', 'aba-clientes', 'aba-pedidos'];
+            navIds.forEach(id => {
+                const navBtn = document.getElementById(`nav-${id}`);
+                if (id === idAbaAlvo) {
+                    navBtn.className = "flex flex-col items-center gap-1 text-primaria font-bold text-[11px] w-16 transition-all";
+                } else {
+                    navBtn.className = "flex flex-col items-center gap-1 text-gray-400 font-medium text-[11px] w-16 transition-all";
+                }
+            });
+        }
+
+        // Controle do Modal
+        function abrirModalCliente() {
+            document.getElementById('form-cadastro-cliente').reset();
+            document.getElementById('form-id').value = "";
+            document.getElementById('modal-titulo').innerText = "Cadastrar Cliente Comercial";
+            
+            const m = document.getElementById('modal-cliente');
+            m.classList.remove('hidden');
+            setTimeout(() => {
+                m.classList.remove('opacity-0');
+                m.querySelector('div').classList.remove('translate-y-full');
+            }, 50);
+        }
+
+        function fecharModalCliente() {
+            const m = document.getElementById('modal-cliente');
+            m.classList.add('opacity-0');
+            m.querySelector('div').classList.add('translate-y-full');
+            setTimeout(() => m.classList.add('hidden'), 300);
+        }
+
+        // Salvar / Atualizar dados do Cliente no IndexedDB
+        function salvarDadosCliente(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('form-id').value;
+            
+            const cliente = {
+                nome: document.getElementById('form-nome').value,
+                endereco: document.getElementById('form-endereco').value,
+                telefone: document.getElementById('form-telefone').value,
+                dataCadastro: new Date().toLocaleDateString('pt-BR')
+            };
+
+            const transacao = localDatabase.transaction(["clientes"], "readwrite");
+            const store = transacao.objectStore("clientes");
+            
+            if (idVal) {
+                // Operação de Edição
+                cliente.id = parseInt(idVal);
+                store.put(cliente).onsuccess = function() {
+                    fecharModalCliente();
+                    renderizarClientesDoBanco();
+                    registrarAtividade(`Cliente "${cliente.nome}" foi atualizado.`);
+                };
+            } else {
+                // Operação de Novo Cadastro
+                store.add(cliente).onsuccess = function() {
+                    fecharModalCliente();
+                    renderizarClientesDoBanco();
+                    atualizarContadorDashboard();
+                    registrarAtividade(`Cliente "${cliente.nome}" foi cadastrado.`);
+                };
+            }
+        }
+
+        // Abrir modal de edição carregando os dados antigos
+        function editarCliente(id) {
+            const transacao = localDatabase.transaction(["clientes"], "readonly");
+            const store = transacao.objectStore("clientes");
+            
+            store.get(id).onsuccess = function(e) {
+                const c = e.target.result;
+                if(c) {
+                    document.getElementById('form-id').value = c.id;
+                    document.getElementById('form-nome').value = c.nome;
+                    document.getElementById('form-endereco').value = c.endereco;
+                    document.getElementById('form-telefone').value = c.telefone || '';
+                    
+                    document.getElementById('modal-titulo').innerText = "Editar Cliente Comercial";
+                    
+                    const m = document.getElementById('modal-cliente');
+                    m.classList.remove('hidden');
+                    setTimeout(() => {
+                        m.classList.remove('opacity-0');
+                        m.querySelector('div').classList.remove('translate-y-full');
+                    }, 50);
+                }
+            };
+        }
+
+        // Excluir cliente permanentemente do dispositivo
+        function excluirCliente(id, nome) {
+            if(confirm(`Tem certeza que deseja remover permanentemente o cliente "${nome}"?`)) {
+                const transacao = localDatabase.transaction(["clientes"], "readwrite");
+                const store = transacao.objectStore("clientes");
+                
+                store.delete(id).onsuccess = function() {
+                    renderizarClientesDoBanco();
+                    atualizarContadorDashboard();
+                    registrarAtividade(`Cliente "${nome}" foi removido da lista.`);
+                };
+            }
+        }
+
+        // Renderizar registros na listagem
+        function renderizarClientesDoBanco() {
+            const container = document.getElementById('lista-clientes');
+            container.innerHTML = "";
+
+            const transacao = localDatabase.transaction(["clientes"], "readonly");
+            const store = transacao.objectStore("clientes");
+
+            store.openCursor().onsuccess = function(e) {
+                const cursor = e.target.result;
+                if (cursor) {
+                    const c = cursor.value;
+                    const card = document.createElement('div');
+                    card.className = "bg-white p-4 rounded-xl shadow-xs border border-gray-100 space-y-3.5";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div class="space-y-0.5">
+                                <h4 class="font-extrabold text-sm text-gray-800">${c.nome}</h4>
+                                <p class="text-xs text-gray-500 flex items-start gap-1"><i class="fa-solid fa-location-dot text-amber-500 mt-0.5"></i> <span>${c.endereco}</span></p>
+                                ${c.telefone ? `<p class="text-[11px] text-gray-400"><i class="fa-solid fa-phone text-gray-300"></i> ${c.telefone}</p>` : ''}
+                            </div>
+                            <div class="flex gap-1.5 ml-2">
+                                <button onclick="editarCliente(${c.id})" class="text-blue-500 p-1 text-xs hover:bg-gray-50 rounded" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button onclick="excluirCliente(${c.id}, '${c.nome.replace(/'/g, "\\'")}')" class="text-red-500 p-1 text-xs hover:bg-gray-50 rounded" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-50">
+                            <button onclick="gerarRotaMaps('${encodeURIComponent(c.endereco)}', '${c.nome.replace(/'/g, "\\'")}')" class="bg-blue-50 hover:bg-blue-100 text-primaria py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-map-location-dot"></i> Rota Comercial
+                            </button>
+                            <button onclick="venderParaCliente('${c.nome.replace(/'/g, "\\'")}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-basket-shopping"></i> Abrir Pedido
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                    cursor.continue();
+                } else if (container.children.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-12 bg-white rounded-xl border border-dashed border-gray-200">
+                            <p class="text-gray-400 text-sm">Nenhum cliente na sua carteira local.</p>
+                            <p class="text-[11px] text-gray-300 mt-1">Toque em "Novo Cliente" acima.</p>
+                        </div>`;
+                }
+            };
+        }
+
+        function gerarRotaMaps(enderecoCodificado, nome) {
+            registrarAtividade(`Logística de rotas aberta para: ${nome}`);
+            window.open(`https://maps.google.com/?q=${enderecoCodificado}`, '_blank');
+        }
+
+        function venderParaCliente(nomeCliente) {
+            clienteAtivoNaVenda = nomeCliente;
+            document.getElementById('nome-cliente-pedido').innerText = nomeCliente;
+            mudarAba('aba-pedidos');
+            registrarAtividade(`Iniciou carrinho de venda para: ${nomeCliente}`);
+        }
+
+        function abrirNovoPedidoSemCliente() {
+            clienteAtivoNaVenda = "Consumidor Avulso / Balcão";
+            document.getElementById('nome-cliente-pedido').innerText = clienteAtivoNaVenda;
+            mudarAba('aba-pedidos');
+        }
+
+        function alterarQuantidade(idInput, valor) {
+            const input = document.getElementById(idInput);
+            let totalAtual = (parseInt(input.value) || 0) + valor;
+            if (totalAtual < 0) totalAtual = 0;
+            input.value = totalAtual;
+            atualizarCalculosPedido();
+        }
+
+        function atualizarCalculosPedido() {
+            const q1 = parseInt(document.getElementById('qtd-prod-1').value) || 0;
+            const p1 = parseFloat(document.getElementById('preco-prod-1').value) || 0;
+            
+            const q2 = parseInt(document.getElementById('qtd-prod-2').value) || 0;
+            const p2 = parseFloat(document.getElementById('preco-prod-2').value) || 0;
+
+            const subtotal = (q1 * p1) + (q2 * p2);
+            
+            const valorFormatado = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('resumo-subtotal').innerText = valorFormatado;
+            document.getElementById('resumo-total').innerText = valorFormatado;
+            document.getElementById('dash-total-pedido').innerText = valorFormatado;
+
+            return { q1, p1, q2, p2, subtotal };
+        }
+
+        // Limpar o carrinho por completo para uma nova operação
+        function resetarFormularioPedido() {
+            document.getElementById('qtd-prod-1').value = 0;
+            document.getElementById('qtd-prod-2').value = 0;
+            document.getElementById('preco-prod-1').value = "120.00";
+            document.getElementById('preco-prod-2').value = "85.50";
+            
+            clienteAtivoNaVenda = null;
+            document.getElementById('nome-cliente-pedido').innerText = "Nenhum cliente selecionado";
+            
+            atualizarCalculosPedido();
+        }
+
+        // Enviar os dados estruturados para o WhatsApp e limpar a tela
+        function dispararPedidoWhatsApp() {
+            if (!clienteAtivoNaVenda) {
+                alert("Associe ou escolha um cliente na aba Clientes primeiro.");
+                return;
+            }
+
+            const dados = atualizarCalculosPedido();
+            if (dados.q1 === 0 && dados.q2 === 0) {
+                alert("Por favor, preencha a quantidade de pelo menos um item comercial.");
+                return;
+            }
+
+            let msg = `*M&I REPRESENTAÇÃO COMERCIAL*\n`;
+            msg += `*CONFIRMAÇÃO DE PEDIDO & ENTREGA*\n\n`;
+            msg += `*Cliente:* ${clienteAtivoNaVenda}\n`;
+            msg += `-------------------------------------------\n`;
+            
+            if (dados.q1 > 0) {
+                msg += `• *Prod Tipo A* (Qtd: ${dados.q1})\n`;
+                msg += `  Preço Un: R$ ${dados.p1.toFixed(2)} | Sub: R$ ${(dados.q1 * dados.p1).toFixed(2)}\n`;
+            }
+            if (dados.q2 > 0) {
+                msg += `• *Prod Tipo B* (Qtd: ${dados.q2})\n`;
+                msg += `  Preço Un: R$ ${dados.p2.toFixed(2)} | Sub: R$ ${(dados.q2 * dados.p2).toFixed(2)}\n`;
+            }
+            
+            msg += `-------------------------------------------\n`;
+            msg += `*VALOR TOTAL GERAL:* R$ ${dados.subtotal.toFixed(2).replace('.', ',')}\n\n`;
+            msg += `_Solicitação de faturamento enviada via APK Web M&I._`;
+
+            registrarAtividade(`Pedido enviado via WhatsApp (R$ ${dados.subtotal.toFixed(2)})`);
+            
+            // Abre o canal do WhatsApp
+            window.open(`https://api.whatsapp.com/send?phone=${DESTINO_WHATSAPP}&text=${encodeURIComponent(msg)}`, '_blank');
+            
+            // Executa a limpeza automática após a confirmação
+            setTimeout(() => {
+                resetarFormularioPedido();
+                mudarAba('aba-inicio');
+                alert("Pedido enviado! Carrinho limpo para nova venda.");
+            }, 500);
+        }
+
+        function atualizarContadorDashboard() {
+            if (!localDatabase) return;
+            const trans = localDatabase.transaction(["clientes"], "readonly");
+            const store = trans.objectStore("clientes");
+            let cont = 0;
+            store.openCursor().onsuccess = function(e) {
+                const cursor = e.target.result;
+                if (cursor) {
+                    cont++;
+                    cursor.continue();
+                } else {
+                    document.getElementById('dash-qtd-clientes').innerText = cont;
+                }
+            };
+        }
+
+        function registrarAtividade(texto) {
+            const container = document.getElementById('historico-atividades');
+            if (container.querySelector('p.italic')) {
+                container.innerHTML = "";
+            }
+            const item = document.createElement('div');
+            item.className = "flex items-center gap-2 border-b border-gray-50 pb-1.5 last:border-0";
+            item.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i> <span>${texto}</span>`;
+            container.prepend(item);
+        }
+    </script>
+</body>
+</html>
